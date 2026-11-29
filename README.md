@@ -4,11 +4,11 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 
 ## 🏗️ Architecture
 
-3-node Raspberry Pi cluster, all running as Kubernetes controller+worker nodes:
+2-node Raspberry Pi cluster, both running as Kubernetes controller+worker nodes. Cilium reaches the API through each node's local apiserver (`127.0.0.1:6443`), so losing one node doesn't break networking on the other.
 
 | Node | IP | Role |
 |---|---|---|
-| `pi-gamma.lan` | 192.168.8.13 | controller+worker, k8s API endpoint |
+| `pi-gamma.lan` | 192.168.8.13 | removed from the cluster (offline) |
 | `pi-delta.lan` | 192.168.8.14 | controller+worker |
 | `pi-epsilon.lan` | 192.168.8.15 | controller+worker |
 | `pi-beta.lan` | 192.168.8.12 | NFS storage (not in the cluster) |
