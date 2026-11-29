@@ -7,7 +7,7 @@ metadata:
     argocd.argoproj.io/sync-options: Replace=true
 provisioner: nfs.csi.k8s.io
 parameters:
-  # NFS alias IP on pi-beta (storage role, nfs_alias_ips), not the host IP.
+  # NFS alias IP on pi-epsilon (storage role, nfs_alias_ips), not the host IP.
   server: "192.168.8.101"
   share: "/mnt/hdd0/homelab"
 reclaimPolicy: Delete

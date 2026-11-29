@@ -18,7 +18,8 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 **GitOps**: ArgoCD — all apps managed declaratively from this repo  
 **Networking**: Cilium CNI with L2 load balancing (IP pool: `192.168.8.20–29`)  
 **Storage**: NFS-CSI driver backed by a drive mounted on `pi-epsilon` at `/mnt/hdd0`, served on the alias IP `192.168.8.101`  
-**Ingress domain**: `*.lab.di3go-sona.dev`
+**Ingress domain**: `*.lab.di3go-sona.dev`  
+**DNS**: ExternalDNS writes Ingress hosts (and annotated LoadBalancer Services) as static entries on the MikroTik router `192.168.8.1`
 
 ## 🚀 Applications
 
@@ -38,6 +39,22 @@ All apps are deployed via ArgoCD and live in `src/argo/apps/`.
 | **OpenClaw** | `openclaw.lab.di3go-sona.dev` | Personal AI assistant, WebChat UI |
 
 All media apps share a 10Ti NFS-backed PVC mounted at `/data`.
+
+### ExternalDNS (MikroTik)
+
+`src/argo/apps/external-dns` runs ExternalDNS with the [MikroTik webhook provider](https://github.com/mirceanton/external-dns-provider-mikrotik). It manages `/ip/dns/static` entries on the router through the RouterOS REST API (`http://192.168.8.1`). Only names under `lab.di3go-sona.dev` are managed, and each managed name gets a `k8s.`-prefixed TXT ownership record. Entries you add by hand are never touched.
+
+- **Ingresses**: every rule host gets an A record pointing at the ingress LoadBalancer IP.
+- **LoadBalancer Services**: add the annotation `external-dns.alpha.kubernetes.io/hostname: foo.lab.di3go-sona.dev`.
+
+One-time setup on the router (RouterOS terminal):
+
+```
+/user group add name=external-dns policy=read,write,api,rest-api
+/user add name=external-dns group=external-dns password=<password>
+```
+
+Then put that password in `src/argo/apps/external-dns/secret.yaml` (gitignored) and run `kubectl apply -f src/argo/apps/external-dns/secret.yaml`.
 
 ### Home Assistant custom integrations
 
