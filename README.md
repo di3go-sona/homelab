@@ -8,15 +8,16 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 
 | Node | IP | Role |
 |---|---|---|
-| `pi-delta.lan` | 192.168.8.13 | controller+worker, NFS storage |
-| `pi-epsilon.lan` | 192.168.8.14 | controller+worker |
-| `pi-gamma.lan` | 192.168.8.15 | controller+worker, k8s API endpoint |
-| `htpc.lan` | 192.168.8.18 | worker (x86_64, CachyOS) |
+| `pi-gamma.lan` | 192.168.8.13 | controller+worker, k8s API endpoint |
+| `pi-delta.lan` | 192.168.8.14 | controller+worker |
+| `pi-epsilon.lan` | 192.168.8.15 | controller+worker |
+| `pi-beta.lan` | 192.168.8.12 | NFS storage (not in the cluster) |
+| `htpc.lan` | 192.168.8.18 | worker (x86_64, CachyOS), currently out of the cluster |
 
 **Kubernetes**: [k0s](https://k0sproject.io/) v1.35.1  
 **GitOps**: ArgoCD — all apps managed declaratively from this repo  
 **Networking**: Cilium CNI with L2 load balancing (IP pool: `192.168.8.20–29`)  
-**Storage**: NFS-CSI driver backed by a drive mounted on `pi-delta` at `/mnt/hdd0`  
+**Storage**: NFS-CSI driver backed by a drive mounted on `pi-beta` at `/mnt/hdd0`  
 **Ingress domain**: `*.lab.di3go-sona.dev`
 
 ## 🚀 Applications
@@ -141,7 +142,7 @@ homelab/
 
 ## 🗄️ Storage
 
-`pi-delta.lan` exports `/mnt/hdd0` over NFS. The `nfs-csi` storage class provisions PVCs from `/mnt/hdd0/homelab`. The media stack uses a single 10Ti PVC shared across all apps.
+`pi-beta.lan` exports `/mnt/hdd0` over NFS. The `nfs-csi` storage class provisions PVCs from `/mnt/hdd0/homelab`. The media stack uses a single 10Ti PVC shared across all apps.
 
 ## 🏠 3D Printing Files
 

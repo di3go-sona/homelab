@@ -16,7 +16,7 @@ spec:
           - name: kubeProxyReplacement
             value: "true"
           - name: k8sServiceHost
-            value: "192.168.8.15"
+            value: "192.168.8.13"
           - name: k8sServicePort
             value: "6443"
           - name: l2announcements.enabled

@@ -33,7 +33,9 @@
   ignore_errors: true
 
 - name: Apply k0s cluster configuration
-  command: k0sctl apply --config "{{ playbook_dir }}/k0sctl.yaml" --debug
+  command: >-
+    k0sctl apply --config "{{ playbook_dir }}/k0sctl.yaml" --debug
+    {{ '--restore-from ' ~ (k0s_restore_from | quote) if k0s_restore_from is defined else '' }}
   delegate_to: localhost
 
 - name: Get kubeconfig
