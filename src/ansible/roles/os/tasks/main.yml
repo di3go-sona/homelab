@@ -100,3 +100,34 @@
       - './host-local'
       - './portmap'
   when: not macvlan_binary.stat.exists
+# Ghostty sends TERM=xterm-ghostty, which Debian/Arch don't ship yet.
+# https://ghostty.org/docs/help/terminfo#ssh
+- name: Check for the xterm-ghostty terminfo
+  ansible.builtin.command: infocmp xterm-ghostty
+  register: ghostty_terminfo
+  changed_when: false
+  failed_when: false
+  tags: terminfo
+
+- name: Create the terminfo source directory
+  become: yes
+  ansible.builtin.file:
+    path: /usr/local/share/terminfo-src
+    state: directory
+    mode: '0755'
+  tags: terminfo
+
+- name: Copy the xterm-ghostty terminfo source
+  become: yes
+  ansible.builtin.copy:
+    src: xterm-ghostty.terminfo
+    dest: /usr/local/share/terminfo-src/xterm-ghostty.terminfo
+    mode: '0644'
+  register: ghostty_terminfo_src
+  tags: terminfo
+
+- name: Install the xterm-ghostty terminfo system-wide
+  become: yes
+  ansible.builtin.command: tic -x /usr/local/share/terminfo-src/xterm-ghostty.terminfo
+  when: ghostty_terminfo.rc != 0 or ghostty_terminfo_src.changed
+  tags: terminfo

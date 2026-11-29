@@ -16,7 +16,7 @@ spec:
           - name: kubeProxyReplacement
             value: "true"
           - name: k8sServiceHost
-            value: "127.0.0.1"  # every node is a controller: use its local apiserver
+            value: "192.168.8.100"  # kube-vip API VIP (hostNetwork, reachable from workers too)
           - name: k8sServicePort
             value: "6443"
           - name: l2announcements.enabled

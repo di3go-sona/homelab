@@ -5,7 +5,8 @@ metadata:
   user: admin
 spec:
   hosts:
-{% for host in groups['cluster'] %}
+{# k0s_exclude: hosts to leave out of this run, e.g. an offline controller #}
+{% for host in groups['cluster'] if host not in (k0s_exclude | default([])) %}
     - ssh:
         address: {{ hostvars[host]['ansible_host'] }}
         user: {{ hostvars[host]['ansible_user'] }}
@@ -13,12 +14,12 @@ spec:
       noTaints: true
       role: controller+worker
       privateAddress: {{ hostvars[host]['ansible_host'] }}
+      installFlags:
+        - --disable-components=konnectivity-server
 {% else %}
       role: worker
 {% endif %}
       kubeletRootDir: /var/lib/kubelet
-      installFlags:
-        - --disable-components=konnectivity-server
 {% endfor %}
   k0s:
     version: v1.35.1+k0s.0

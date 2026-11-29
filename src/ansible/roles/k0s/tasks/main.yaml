@@ -55,7 +55,10 @@
 
 - name: Write kubeconfig to file
   copy:
-    content: "{{ k0s_kubeconfig.stdout }}"
+    # Point at the kube-vip API VIP rather than the first controller's IP.
+    content: >-
+      {{ k0s_kubeconfig.stdout | regex_replace('server: https://[0-9.]+:6443', 'server: https://' ~ k0s_api_vip ~ ':6443')
+         if k0s_api_vip is defined else k0s_kubeconfig.stdout }}
     dest: "{{ k0s_kubeconfig_file }}"
     mode: '0600'
   delegate_to: localhost

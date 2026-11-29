@@ -4,7 +4,7 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 
 ## 🏗️ Architecture
 
-3-node Raspberry Pi cluster, all running as Kubernetes controller+worker nodes (pi-gamma cordoned). Cilium reaches the API through each node's local apiserver (`127.0.0.1:6443`), so losing one node doesn't break networking on the other.
+3 Raspberry Pi controller+worker nodes (pi-gamma cordoned) plus the htpc worker. The API is reached through the kube-vip VIP `192.168.8.100` (Cilium, kubeconfig), so losing one controller doesn't break networking.
 
 | Node | IP | Role |
 |---|---|---|
@@ -12,7 +12,7 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 | `pi-delta.lan` | 192.168.8.14 | controller+worker |
 | `pi-epsilon.lan` | 192.168.8.15 | controller+worker |
 | `pi-beta.lan` | 192.168.8.12 | powered off (its HDD moved to pi-epsilon) |
-| `htpc.lan` | 192.168.8.18 | worker (x86_64, CachyOS), currently out of the cluster |
+| `htpc.lan` | 192.168.8.18 | worker (x86_64, CachyOS), often powered off |
 
 **Kubernetes**: [k0s](https://k0sproject.io/) v1.35.1  
 **GitOps**: ArgoCD — all apps managed declaratively from this repo  
@@ -182,6 +182,9 @@ The `stl/` directory has printable files for the physical build:
 - Check ArgoCD apps: `kubectl get applications -n argocd`
 
 ### k0sctl
+
+- A controller is offline (k0sctl needs SSH to every host): `ansible-playbook homelab.yml --tags k0s -e '{"k0s_exclude":["pi-gamma.lan"]}'`
+- Ghostty terminfo on the nodes: `ansible-playbook homelab.yml --tags terminfo`
 
 - Recreate the cluster (destructive): `ansible-playbook homelab.yml --tags k0s -e k0s_recreate=true`
 
