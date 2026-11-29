@@ -46,6 +46,28 @@
   when: item.nfs_export | default(false)
   notify: Reload NFS exports
 
+- name: Persist NFS alias IP (ifupdown)
+  become: yes
+  ansible.builtin.copy:
+    dest: "/etc/network/interfaces.d/{{ ansible_default_ipv4.interface }}-nfs-alias.conf"
+    mode: '0644'
+    content: |
+      # Managed by ansible (storage role): extra address for the NFS server
+      iface {{ ansible_default_ipv4.interface }} inet static
+          address {{ nfs_alias_ips[inventory_hostname] }}
+  when:
+    - ansible_os_family == "Debian"
+    - nfs_alias_ips[inventory_hostname] is defined
+
+- name: Add NFS alias IP now
+  become: yes
+  ansible.builtin.shell: |
+    ip -4 addr show dev {{ ansible_default_ipv4.interface }} | grep -q " {{ nfs_alias_ips[inventory_hostname] }} " && exit 0
+    ip addr add {{ nfs_alias_ips[inventory_hostname] }} dev {{ ansible_default_ipv4.interface }} && echo added
+  register: nfs_alias_result
+  changed_when: "'added' in nfs_alias_result.stdout"
+  when: nfs_alias_ips[inventory_hostname] is defined
+
 - name: Ensure NFS server is running
   become: yes
   ansible.builtin.systemd:

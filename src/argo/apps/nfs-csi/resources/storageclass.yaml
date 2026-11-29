@@ -2,9 +2,13 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: nfs-csi
+  annotations:
+    # StorageClass parameters are immutable; let ArgoCD recreate it on change.
+    argocd.argoproj.io/sync-options: Replace=true
 provisioner: nfs.csi.k8s.io
 parameters:
-  server: "192.168.8.12"
+  # NFS alias IP on pi-beta (storage role, nfs_alias_ips), not the host IP.
+  server: "192.168.8.101"
   share: "/mnt/hdd0/homelab"
 reclaimPolicy: Delete
 volumeBindingMode: Immediate

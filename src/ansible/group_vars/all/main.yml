@@ -9,3 +9,11 @@ host_mounts:
       opts: defaults
       nfs_export: true
       nfs_clients: "*(rw,sync,no_subtree_check,all_squash,anonuid=0,anongid=0)"
+
+# Extra address the NFS server also answers on. The nfs-csi StorageClass points
+# here, so storage can move to another host by moving this IP.
+nfs_alias_ips:
+  pi-beta.lan: 192.168.8.101/24
+
+# Floating API address held by kube-vip on the controllers (src/argo/apps/kube-vip).
+k0s_api_vip: 192.168.8.100
