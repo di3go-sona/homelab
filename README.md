@@ -11,13 +11,13 @@ An Ansible + GitOps automation project for managing a mixed-architecture Kuberne
 | `pi-gamma.lan` | 192.168.8.13 | controller+worker, kept cordoned (control plane only) |
 | `pi-delta.lan` | 192.168.8.14 | controller+worker |
 | `pi-epsilon.lan` | 192.168.8.15 | controller+worker |
-| `pi-beta.lan` | 192.168.8.12 | NFS storage (not in the cluster) |
+| `pi-beta.lan` | 192.168.8.12 | powered off (its HDD moved to pi-epsilon) |
 | `htpc.lan` | 192.168.8.18 | worker (x86_64, CachyOS), currently out of the cluster |
 
 **Kubernetes**: [k0s](https://k0sproject.io/) v1.35.1  
 **GitOps**: ArgoCD — all apps managed declaratively from this repo  
 **Networking**: Cilium CNI with L2 load balancing (IP pool: `192.168.8.20–29`)  
-**Storage**: NFS-CSI driver backed by a drive mounted on `pi-beta` at `/mnt/hdd0`  
+**Storage**: NFS-CSI driver backed by a drive mounted on `pi-epsilon` at `/mnt/hdd0`, served on the alias IP `192.168.8.101`  
 **Ingress domain**: `*.lab.di3go-sona.dev`
 
 ## 🚀 Applications
@@ -142,7 +142,7 @@ homelab/
 
 ## 🗄️ Storage
 
-`pi-beta.lan` exports `/mnt/hdd0` over NFS. The `nfs-csi` storage class provisions PVCs from `/mnt/hdd0/homelab`. The media stack uses a single 10Ti PVC shared across all apps.
+`pi-epsilon.lan` exports `/mnt/hdd0` over NFS on its alias IP `192.168.8.101` (storage role, `nfs_alias_ips`); all PVs point at that IP and use `Retain`. The `nfs-csi` storage class provisions PVCs from `/mnt/hdd0/homelab`. The media stack uses a single 10Ti PVC shared across all apps.
 
 ## 🏠 3D Printing Files
 

@@ -2,18 +2,19 @@
 k0s_kubeconfig_file: ~/.kube/config.homelab
 
 host_mounts:
-  pi-beta.lan:
-    - uuid: 863e9ca8-746f-4214-9f8b-2aa3e13f4055
+  pi-epsilon.lan:
+    - uuid: 863e9ca8-746f-4214-9f8b-2aa3e13f4055  # 6TB USB HDD (moved from pi-beta)
       path: /mnt/hdd0
       fstype: ext4
-      opts: defaults
+      # nofail: pi-epsilon is a controller, it must still boot without the disk
+      opts: defaults,nofail,x-systemd.device-timeout=30s
       nfs_export: true
       nfs_clients: "*(rw,sync,no_subtree_check,all_squash,anonuid=0,anongid=0)"
 
 # Extra address the NFS server also answers on. The nfs-csi StorageClass points
 # here, so storage can move to another host by moving this IP.
 nfs_alias_ips:
-  pi-beta.lan: 192.168.8.101/24
+  pi-epsilon.lan: 192.168.8.101/24
 
 # Floating API address held by kube-vip on the controllers (src/argo/apps/kube-vip).
 k0s_api_vip: 192.168.8.100
