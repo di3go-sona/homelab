@@ -40,6 +40,16 @@ All apps are deployed via ArgoCD and live in `src/argo/apps/`.
 
 All media apps share a 10Ti NFS-backed PVC mounted at `/data`.
 
+### Money tracker
+
+`money.lab.di3go-sona.dev` runs the Helm chart from the private repo `di3go-sona/open-money-tracker`. It needs three secrets created by hand, none of them in git:
+
+- **ArgoCD repo access**: Secret `argocd/repo-open-money-tracker`, labelled `argocd.argoproj.io/secret-type=repository`. Set `url` to the repo's https URL and use a read-only PAT as the password.
+- **Image pulls**: `open-money-tracker/ghcr-pull`, created with `kubectl create secret docker-registry` for `ghcr.io`, using a PAT with `read:packages`.
+- **Daily bunq import** (`open-money-tracker/open-money-tracker-import`): `kubectl create secret generic open-money-tracker-import --from-file=open-money-tracker.yaml=<cli config>`.
+
+The Postgres and import volumes are pre-bound PVs in `resources/pv.yaml`, so they keep the existing data.
+
 ### ExternalDNS (MikroTik)
 
 `src/argo/apps/external-dns` runs ExternalDNS with the [MikroTik webhook provider](https://github.com/mirceanton/external-dns-provider-mikrotik). It manages `/ip/dns/static` entries on the router through the RouterOS REST API (`http://192.168.8.1`). Only names under `lab.di3go-sona.dev` are managed, and each managed name gets a `k8s.`-prefixed TXT ownership record. Entries you add by hand are never touched.

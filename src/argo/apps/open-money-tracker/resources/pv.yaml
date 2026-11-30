@@ -1,0 +1,45 @@
+# Pre-bound PVs reusing the data that predates the cluster restore, so the
+# chart's PVCs bind to the existing NFS dirs instead of provisioning new ones.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-c5a1c628-56da-472b-8a18-639d12107a6b
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-csi
+  claimRef:
+    namespace: open-money-tracker
+    name: open-money-tracker-postgres
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 192.168.8.101#mnt/hdd0/homelab#pvc-c5a1c628-56da-472b-8a18-639d12107a6b##
+    volumeAttributes:
+      server: 192.168.8.101
+      share: /mnt/hdd0/homelab
+      subdir: pvc-c5a1c628-56da-472b-8a18-639d12107a6b
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-570e1caa-3ebd-40df-9095-1a69623e3383
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-csi
+  claimRef:
+    namespace: open-money-tracker
+    name: open-money-tracker-import-data
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 192.168.8.101#mnt/hdd0/homelab#pvc-570e1caa-3ebd-40df-9095-1a69623e3383##
+    volumeAttributes:
+      server: 192.168.8.101
+      share: /mnt/hdd0/homelab
+      subdir: pvc-570e1caa-3ebd-40df-9095-1a69623e3383
