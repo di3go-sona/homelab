@@ -37,6 +37,7 @@ All apps are deployed via ArgoCD and live in `src/argo/apps/`.
 | **Home Assistant** | `homeassistant.lab.di3go-sona.dev` | Home automation, multus macvlan @ 192.168.8.80 for mDNS. Custom integrations (e.g. [tuya-local](https://github.com/make-all/tuya-local)) managed manually via HACS — see below |
 | **ESPHome** | `esphome.lab.di3go-sona.dev` | ESP8266/ESP32 firmware builder |
 | **OpenClaw** | `openclaw.lab.di3go-sona.dev` | Personal AI assistant, WebChat UI |
+| **Headlamp** | `headlamp.lab.di3go-sona.dev` | Kubernetes UI. Log in with `kubectl create token headlamp-admin -n headlamp --duration=24h` |
 
 All media apps share a 10Ti NFS-backed PVC mounted at `/data`.
 
@@ -135,6 +136,19 @@ ansible-playbook homelab.yml --tags k0s
 # Install Cilium + ArgoCD and apply root app
 ansible-playbook homelab.yml --tags helm
 ```
+
+## ⬆️ Upgrading
+
+Versions are pinned in `src/argo/apps`. Bump them, push to `main`, then sync the app in ArgoCD.
+
+Cilium and cert-manager only support moving one minor version at a time. Sync and wait for every pod to be ready between hops:
+
+- **cert-manager**: v1.19.6 → v1.20.5 → v1.21.4 → v1.22.0
+- **Cilium**: 1.15.19 → 1.16.19 → 1.17.18 → 1.18.18 → 1.19.12 → 1.20.6
+  - Leave `upgradeCompatibility` at `1.15`.
+  - Once on 1.18, change `CiliumLoadBalancerIPPool` in `cilium/resources/l2-lb.yaml` to `cilium.io/v2`, before moving to 1.19.
+  - Ingress traffic drops briefly on each hop.
+  - Keep `--version` in `src/ansible/roles/helm/tasks/main.yml` in step.
 
 ## 📁 Project Structure
 

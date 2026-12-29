@@ -8,10 +8,14 @@ spec:
   project: default
   sources:
     - repoURL: https://github.com/argoproj/argo-helm.git
-      targetRevision: argo-cd-6.7.11
+      targetRevision: argo-cd-10.20.14
       path: charts/argo-cd
       helm:
         values: |
+          global:
+            # Chart 10 turns these on by default; keep the previous behaviour.
+            networkPolicy:
+              create: false
           configs:
             cm:
               users.anonymous.enabled: "true"

@@ -25,7 +25,7 @@ spec:
         - operator: Exists
       containers:
         - name: kube-vip
-          image: ghcr.io/kube-vip/kube-vip:v0.8.9
+          image: ghcr.io/kube-vip/kube-vip:v1.3.3
           imagePullPolicy: IfNotPresent
           args: ["manager"]
           env:
@@ -41,7 +41,7 @@ spec:
               value: "6443"
             - name: vip_interface
               value: eth0
-            - name: vip_cidr
+            - name: vip_subnet
               value: "32"
             - name: vip_arp
               value: "true"

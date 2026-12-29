@@ -10,9 +10,15 @@ spec:
   sources:
     - repoURL: https://helm.cilium.io/
       chart: cilium
-      targetRevision: 1.15.5
+      # One minor at a time: see "Upgrading" in the README for the next hops.
+      targetRevision: 1.15.19
       helm:
         parameters:
+          # Version this cluster was installed with: keeps its datapath defaults
+          # (e.g. embedded Envoy) stable across upgrades. Don't bump.
+          - name: upgradeCompatibility
+            value: "1.15"
+            forceString: true
           - name: kubeProxyReplacement
             value: "true"
           - name: k8sServiceHost

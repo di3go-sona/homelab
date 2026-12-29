@@ -16,7 +16,7 @@
   command:
     cmd: >
       helm upgrade --install cilium cilium/cilium
-      --version 1.15.5
+      --version 1.15.19
       --namespace cilium
       --create-namespace
       --kubeconfig {{ k0s_kubeconfig_file }}
@@ -43,7 +43,7 @@
   command:
     cmd: >
       helm upgrade --install argocd argo/argo-cd
-      --version 6.7.11
+      --version 10.20.14
       --namespace argocd
       --create-namespace
       --kubeconfig {{ k0s_kubeconfig_file }}

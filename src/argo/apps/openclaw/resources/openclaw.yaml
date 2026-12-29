@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: openclaw-config
   namespace: openclaw
+  annotations:
+    # Owns the data directory the Deployment mounts below: never prune it.
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   accessModes:
     - ReadWriteMany
@@ -18,6 +21,9 @@ metadata:
   namespace: openclaw
 spec:
   replicas: 1
+  # SQLite state: never two gateways on the same data.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: openclaw
@@ -26,26 +32,56 @@ spec:
       labels:
         app: openclaw
     spec:
+      # OpenClaw needs its state on a local filesystem, private to its own UID.
+      # The NFS export squashes every owner to root, so mount the same directory
+      # straight from the disk on the node that hosts it.
+      nodeSelector:
+        kubernetes.io/hostname: pi-epsilon
       initContainers:
-        - name: install-gog
-          image: curlimages/curl:latest
+        - name: fix-permissions
+          image: busybox:1.38
           command:
             - sh
             - -c
             - |
-              mkdir -p /config/bin
-              if [ ! -f /config/bin/gog ]; then
-                ARCH=arm64
-                curl -fsSL "https://github.com/openclaw/gogcli/releases/download/v0.33.0/gogcli_0.33.0_linux_${ARCH}.tar.gz" | tar xz -C /tmp
-                mv /tmp/gog /config/bin/gog
-                chmod +x /config/bin/gog
+              set -eu
+              # Refuse to start on an unexpected (empty) directory.
+              [ -f /config/state/openclaw.sqlite ] || { echo "no OpenClaw state in /config, wrong directory?" >&2; exit 1; }
+              if [ "$(stat -c %u:%a /config)" != "1000:700" ]; then
+                chown -R 1000:1000 /config
+                chmod -R go-rwx /config
               fi
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: config
+              mountPath: /config
+        - name: install-gog
+          image: curlimages/curl:8.24.0
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              VERSION=0.52.0
+              ARCH=arm64
+              mkdir -p /config/bin
+              if [ ! -x /config/bin/gog ] || [ "$(cat /config/bin/.gog-version 2>/dev/null)" != "$VERSION" ]; then
+                curl -fsSL -o /tmp/gog.tar.gz "https://github.com/openclaw/gogcli/releases/download/v${VERSION}/gogcli_${VERSION}_linux_${ARCH}.tar.gz"
+                tar xzf /tmp/gog.tar.gz -C /tmp gog
+                mv -f /tmp/gog /config/bin/gog
+                chmod 700 /config/bin/gog
+                echo "$VERSION" > /config/bin/.gog-version
+              fi
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
           volumeMounts:
             - name: config
               mountPath: /config
       containers:
         - name: openclaw
-          image: ghcr.io/openclaw/openclaw:latest
+          image: ghcr.io/openclaw/openclaw:2026.12.23
           ports:
             - containerPort: 18789
           env:
@@ -81,8 +117,10 @@ spec:
             runAsGroup: 1000
       volumes:
         - name: config
-          persistentVolumeClaim:
-            claimName: openclaw-config
+          hostPath:
+            # Backing directory of the openclaw-config PVC's volume.
+            path: /mnt/hdd0/homelab/pvc-0ece9460-cec5-4d9e-a8e6-b39825d5ad08
+            type: Directory  # fail rather than start empty if the disk is missing
 ---
 apiVersion: v1
 kind: Service

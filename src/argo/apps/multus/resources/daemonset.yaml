@@ -52,7 +52,18 @@ rules:
       - pods/status
     verbs:
       - get
+      - list
       - update
+      - watch
+  - apiGroups:
+      - "resource.k8s.io"
+    resources:
+      - resourceclaims
+      - resourceclaims/status
+      - resourceslices
+    verbs:
+      - get
+      - list
   - apiGroups:
       - ""
       - events.k8s.io
@@ -113,7 +124,7 @@ spec:
       serviceAccountName: multus
       containers:
       - name: kube-multus
-        image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot
+        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2
         command: ["/thin_entrypoint"]
         args:
         - "--multus-conf-file=/tmp/multus-conf/00-multus.conf"
@@ -137,7 +148,7 @@ spec:
           mountPath: /tmp/multus-conf
       initContainers:
         - name: install-multus-binary
-          image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot
+          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2
           command: ["/install_multus"]
           args:
             - "--type"

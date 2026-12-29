@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: esphome
-          image: esphome/esphome:latest
+          image: esphome/esphome:2026.12.3
           ports:
             - containerPort: 6052
           env:

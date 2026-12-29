@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headlamp
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/headlamp/
+      chart: headlamp
+      targetRevision: 0.47.0
+      helm:
+        valuesObject:
+          # The pod itself gets no cluster permissions: every user logs in with
+          # their own token (see README).
+          clusterRoleBinding:
+            create: false
+          ingress:
+            enabled: true
+            ingressClassName: cilium
+            annotations:
+              ingress.cilium.io/force-https: "disabled"
+            hosts:
+              - host: headlamp.lab.di3go-sona.dev
+                paths:
+                  - path: /
+                    type: Prefix
+            tls:
+              - secretName: headlamp-tls
+                hosts:
+                  - headlamp.lab.di3go-sona.dev
+    - repoURL: https://github.com/di3go-sona/homelab.git
+      targetRevision: main
+      path: src/argo/apps/headlamp/resources
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: headlamp
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

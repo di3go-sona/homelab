@@ -28,14 +28,14 @@ spec:
     spec:
       initContainers:
         - name: init-config
-          image: busybox
+          image: busybox:1.38
           command: ['sh', '-c', 'if [ ! -f /app/user-data/conf.yml ]; then echo "appConfig: {}\npageInfo:\n  title: Dashy\nsections: []" > /app/user-data/conf.yml; fi']
           volumeMounts:
             - name: config
               mountPath: /app/user-data
       containers:
         - name: dashy
-          image: lissy93/dashy:latest
+          image: lissy93/dashy:4.10.4
           ports:
             - containerPort: 8080
           env:
