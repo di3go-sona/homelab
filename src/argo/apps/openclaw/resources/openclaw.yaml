@@ -68,8 +68,9 @@ spec:
               mkdir -p /config/bin
               if [ ! -x /config/bin/gog ] || [ "$(cat /config/bin/.gog-version 2>/dev/null)" != "$VERSION" ]; then
                 curl -fsSL -o /tmp/gog.tar.gz "https://github.com/openclaw/gogcli/releases/download/v${VERSION}/gogcli_${VERSION}_linux_${ARCH}.tar.gz"
-                tar xzf /tmp/gog.tar.gz -C /tmp gog
-                mv -f /tmp/gog /config/bin/gog
+                mkdir -p /tmp/gogcli
+                tar xzf /tmp/gog.tar.gz -C /tmp/gogcli
+                mv -f /tmp/gogcli/gog /config/bin/gog
                 chmod 700 /config/bin/gog
                 echo "$VERSION" > /config/bin/.gog-version
               fi
