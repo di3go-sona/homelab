@@ -11,10 +11,14 @@ spec:
       targetRevision: 0.47.0
       helm:
         valuesObject:
-          # The pod itself gets no cluster permissions: every user logs in with
-          # their own token (see README).
+          # No login: every visitor acts as the pod's service account, which is
+          # cluster-admin. Anyone who can reach the ingress controls the cluster,
+          # so keep it LAN-only.
+          config:
+            unsafeUseServiceAccountToken: true
           clusterRoleBinding:
-            create: false
+            create: true
+            clusterRoleName: cluster-admin
           ingress:
             enabled: true
             ingressClassName: cilium

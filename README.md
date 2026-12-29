@@ -37,7 +37,7 @@ All apps are deployed via ArgoCD and live in `src/argo/apps/`.
 | **Home Assistant** | `homeassistant.lab.di3go-sona.dev` | Home automation, multus macvlan @ 192.168.8.80 for mDNS. Custom integrations (e.g. [tuya-local](https://github.com/make-all/tuya-local)) managed manually via HACS — see below |
 | **ESPHome** | `esphome.lab.di3go-sona.dev` | ESP8266/ESP32 firmware builder |
 | **OpenClaw** | `openclaw.lab.di3go-sona.dev` | Personal AI assistant, WebChat UI |
-| **Headlamp** | `headlamp.lab.di3go-sona.dev` | Kubernetes UI. Log in with `kubectl create token headlamp-admin -n headlamp --duration=24h` |
+| **Headlamp** | `headlamp.lab.di3go-sona.dev` | Kubernetes UI, no login: anyone on the LAN has cluster-admin |
 
 All media apps share a 10Ti NFS-backed PVC mounted at `/data`.
 
