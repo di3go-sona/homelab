@@ -102,6 +102,14 @@ spec:
                 secretKeyRef:
                   name: openclaw-gateway-token
                   key: token
+            # Nebul Inference API, through OpenClaw's vLLM provider (it keeps the
+            # model list live). Configured under models.providers.vllm.
+            - name: VLLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openclaw-nebul
+                  key: api-key
+                  optional: true
           command:
             - node
             - openclaw.mjs
